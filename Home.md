@@ -1,26 +1,26 @@
 # ChainOps Wiki
 
-**ChainOps** is a smart-contract DevSecOps and operations platform intended to connect GitHub-based development, isolated build/test runs, security scanning, governed deployment to EVM networks, and post-deployment monitoring.
+**ChainOps** is an open-source (Apache-2.0) DevSecOps platform for Solidity smart contracts. A GitHub push starts a pipeline run (build, test, Slither, policy). After one approval the contract is deployed (local Hardhat or Sepolia), registered, watched and audited. Accounts, organizations, projects, roles and permissions sit underneath.
 
-> **Project status:** System design and OOAD in progress. This wiki describes the intended system; design details are subject to team validation. It is not evidence that every feature is implemented.
+> **Project status (December 2026):** the design phase is finished. The Pre-Development Pack was approved on 4 Dec 2026 and the team is building module by module, targeting `v0.1.0` (core flow end to end). This wiki is a summary for onboarding. The repository is the source of truth: when the two disagree, the repository wins.
 
 ## Start here
 
-- [[Project Overview]] — purpose, scope, lifecycle and intended users
-- [[System Architecture]] — high-level components and module integration
-- [[Modules and Responsibilities]] — what M1–M5 own
-- [[Development Workflow]] — how the team handles issues, diagrams and reviews
-- [[Design Documentation]] — five UML/ERD diagram categories and where to find source files
-- [[Decisions and Open Questions]] — confirmed vs. proposed choices
-- [[Glossary]] — shared technical vocabulary
+- [[Getting Started]]: run the stack locally
+- [[Project Overview]]: purpose, journey, audiences
+- [[System Architecture]]: stack, components, principles
+- [[Modules and Responsibilities]]: what M1–M5 own, and where their code lives
+- [[Development Workflow]]: tickets, branches, commits, pull requests, reviews
+- [[Design Documentation]]: requirements pack, diagrams, Figma
+- [[Decisions and Open Questions]]: ADR-001…031 and open items
+- [[Glossary]]
 
 ## Related links
 
-- [Repository](https://github.com/intelli-collective/ChainOps)
-- [Issues](https://github.com/intelli-collective/ChainOps/issues)
-- [Pull requests](https://github.com/intelli-collective/ChainOps/pulls)
-- [Contribution guidelines](https://github.com/intelli-collective/ChainOps/blob/HEAD/CONTRIBUTING.md)
+- [Repository](https://github.com/intelli-collective/ChainOps) · [Issues](https://github.com/intelli-collective/ChainOps/issues) · [Pull requests](https://github.com/intelli-collective/ChainOps/pulls)
+- [README](https://github.com/intelli-collective/ChainOps/blob/HEAD/README.md) · [CONTRIBUTING](https://github.com/intelli-collective/ChainOps/blob/HEAD/CONTRIBUTING.md) · [SECURITY](https://github.com/intelli-collective/ChainOps/blob/HEAD/SECURITY.md)
+- [Pre-Development Pack](https://github.com/intelli-collective/ChainOps/blob/HEAD/docs/predev/00-README.md)
 
 ## Documentation policy
 
-The repository owns editable diagram/source files; the wiki explains those artifacts and links to them. When a design changes, update the relevant wiki page in the same review cycle.
+Decisions, conventions and contracts live in `docs/` in the repository. The wiki summarises them and links back. When a decision changes, update the wiki page in the same review cycle.

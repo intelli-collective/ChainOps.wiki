@@ -1,36 +1,32 @@
 # Design Documentation
 
+Design is complete and approved (Gate 3, 4 Dec 2026). This page says where each kind of document lives.
+
+## Where things are
+
+| What | Location |
+| --- | --- |
+| Pre-Development Pack: decisions, conventions, contracts, plan | `docs/predev/` (start at `00-README.md`) |
+| Requirements (FR, NFR, business rules, acceptance criteria) | `docs/requirements/` |
+| Requirement diagrams (Mermaid `.mmd` sources + notes: workflows, UML sequence, data, state machines, architecture) | `docs/requirements/08-Diagrams/` (register: `Diagram-Register.csv`) |
+| Team diagram folders (`activity`, `class`, `er`, `sequence`, `use-case`) | `docs/diagrams/` (currently placeholders) |
+| UI design | Figma file, referenced by node IDs in tickets and PRs |
+| Proposals and presentations | `docs/proposals/` |
+| Phase review handoffs and reviews | `docs/reviews/<issue>/` |
+
+## Pre-Development Pack folders
+
+`01-Decisions` (ADRs, gate reviews, owner questions) · `02-Platform` (conventions) · `03-Shared-Data` (shared tables and enums) · `04-Contracts` (contracts, error codes, jobs and events, permission catalogue) · `05-Security` · `06-AI-Dev-Kit` · `07-Development-Plan` · `08-Review`.
+
+## Which file wins for exact names ("Rule 0", ADR-029)
+
+1. State and enum codes: `03-Shared-Data/Shared-Enums-and-States.md`
+2. Types and signatures: `04-Contracts/contracts.d.ts`
+3. Queue, audit and notification names: `04-Contracts/Jobs-and-Events.md`
+4. Error codes: `04-Contracts/Error-Codes.md`
+
+If one of them contradicts an ADR decision, stop and ask.
+
 ## Diagram set
 
-The team is creating five main categories of design diagrams for ChainOps:
-
-| Category | Answers |
-| --- | --- |
-| **Use-case** | Who interacts with ChainOps and what goals can they accomplish? |
-| **Activity** | Which steps, decisions, alternate paths and responsibilities form each workflow? |
-| **Sequence** | What messages pass between participants, services and external systems over time? |
-| **Class** | What are the principal domain and service classes, responsibilities and relationships? |
-| **ER / EER** | What data entities, attributes, keys and cardinalities need persistence? |
-
-## Organization of authoritative diagrams
-
-Suggested repository folders:
-
-```text
-docs/diagrams/
-  m1-pipeline/
-  m2-deployment/
-  m3-monitoring/
-  m4-security/
-  m5-platform/
-```
-
-Preserve editable `.drawio` or `.puml` alongside useful SVG/PDF exports. In each module's files, provide a short README describing assumptions and referring to the relevant GitHub issue or PR.
-
-## System-level diagrams
-
-The system-wide use-case, activity, class, ER and architecture diagrams should be checked against individual modules before the interim report. The selected five high-level diagrams for the presentation are an **excerpt**, not a replacement for complete module design documentation.
-
-## Review checklist
-
-Check UML arrow direction, include/extend semantics, activity start/end and guards, sequence lifelines and alternatives, class multiplicities and ER keys; also check cross-module references, workflows and terminology.
+Use-case, activity, sequence, class and ER diagrams answer who/what/when/structure/data. Check arrow direction, include/extend, guards, lifelines, multiplicities and keys, and keep terminology consistent with the Glossary.

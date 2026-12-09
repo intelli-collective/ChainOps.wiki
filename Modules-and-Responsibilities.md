@@ -1,20 +1,30 @@
 # Modules and Responsibilities
 
-| Module | Responsibility | Main interfaces |
+| Module | Responsibility | Backend folder | Web folder | DB schema |
+| --- | --- | --- | --- | --- |
+| **M1 — Pipeline & Execution** | GitHub connection, webhooks, pipeline runs, isolated build/test, artifacts, logs, project setup steps | `apps/api/src/modules/m1-pipeline/` | `apps/web/src/features/m1-pipeline/` | `pipeline` |
+| **M2 — Deployment & Registry** | Deployment requests, signing and submission, reconciliation, Contract Registry | `…/m2-deployment/` | `…/m2-deployment/` | `deploy` |
+| **M3 — Monitoring & Alerts** | Watcher, event decoding, alert rules, acknowledge/resolve | `…/m3-monitoring/` | `…/m3-monitoring/` | `monitor` |
+| **M4 — Security & Governance** | Slither findings, release policy, run approvals, reevaluation | `…/m4-governance/` | `…/m4-governance/` | `governance` |
+| **M5 — Platform & Access** | Authentication, organizations, projects, members, roles and permissions, invitations, notifications, audit | `…/m5-platform/` | `…/m5-platform/` | `platform` |
+
+Shared infrastructure (`apps/api/src/platform/`, `packages/*`, `infra/`, `docker/`, `.github/`) belongs to the lead and owns no tables. `src/platform/` (shared code) is not the same as `modules/m5-platform/` (the M5 business module).
+
+## Rules between modules
+
+- No access to another module's tables, repositories, services or internal folders. Use its `public/` facade, typed in `packages/contracts/src/<provider>/`.
+- Each module folder has its own `AGENTS.md` with local rules.
+- Each module has an owner who approves its PRs; owner names are in [AGENTS.md section 2](https://github.com/intelli-collective/ChainOps/blob/HEAD/AGENTS.md).
+
+## Main interfaces
+
+| Provider | Consumer | What |
 | --- | --- | --- |
-| **M1 — Pipeline & Execution** | GitHub connection, webhook processing, pipeline runs, isolated build/test execution, artifacts and logs | M4 security scanning / release evidence; M5 identity and permissions |
-| **M2 — Blockchain Deployment & Registry** | Requests, eligible artifact selection, signing/submission, transaction reconciliation and registry | M4 approval gate; M1 artifact; M3 registered-contract feed |
-| **M3 — Monitoring, Events & Alerts** | Monitoring subscriptions, log indexing, ABI decoding, alert rules, acknowledgements and resolution | M2 registry; M5 notification services |
-| **M4 — Security & Governance** | Slither findings, security reports, release policy, review and approvals | M1 pipeline evidence; M2 eligibility enforcement; M5 RBAC |
-| **M5 — Platform, Access & AI** | Authentication, solo/team workspaces, projects, membership, RBAC, notifications, read-only AI help | Shared capabilities for M1–M4 |
+| M1 | M5 | Project setup steps (repository list, release-branch check, link repository, initial config, first run) used by `createProject` |
+| M1 | M4 | Stage results and findings input |
+| M4 | M2 | Approval gate: a run must be approved before deployment |
+| M2 | M3 | Registry feed of deployed contracts |
+| M3 | M5 | Alerts for notification delivery |
+| M5 | all | Permission service, audit, notifications |
 
-Module ownership refers to **design and implementation responsibility**, not isolated databases or five separate deployable applications. Shared entities and cross-module boundaries require review by both affected owners.
-
-## Current OOAD task distribution
-
-Each module initially has two GitHub Issues:
-
-1. **Workflow diagrams:** use-case, activity and sequence diagrams.
-2. **Structural/data diagrams:** class and ER diagrams.
-
-Find the actual issue IDs in the [Issues list](https://github.com/intelli-collective/ChainOps/issues); don't assume issue numbers from an example.
+Exact signatures are in `docs/predev/04-Contracts/` (`contracts.d.ts`, `Contract-Catalogue.md`).

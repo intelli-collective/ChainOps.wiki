@@ -1,40 +1,43 @@
 # System Architecture
 
-> **Design overview — not an as-built architecture diagram.** Validate deployed technologies against the current architecture decisions and implementation.
+Decided in ADR-001…031 (see [[Decisions and Open Questions]]). Implementation is in progress: this page describes the target the team is building.
+
+## Stack (ADR-001…011)
+
+pnpm monorepo · Node 24 · TypeScript strict ESM · NestJS (`apps/api`, worker as a second entry point) · Next.js (`apps/web`) · Drizzle ORM · PostgreSQL 18 · pg-boss queue · viem · Hardhat · Slither · Docker Compose.
 
 ```mermaid
 flowchart LR
-    U[Developers / Reviewers / Admins] --> UI[Web application]
-    UI --> API[Backend API and RBAC]
-    GH[GitHub webhooks / API] --> API
-    API --> DB[(PostgreSQL)]
-    API --> Q[Queue]
-    Q --> W[Background workers]
-    W --> RUN[Isolated build / test / scan runner]
-    W --> RPC[EVM RPC / Network]
-    API --> RPC
-    RPC --> MON[Event monitoring worker]
-    MON --> DB
+    U[Users] --> WEB[Web: Next.js]
+    WEB --> API[API: NestJS, permission checks]
+    GH[GitHub webhooks and App] --> API
+    API --> DB[(PostgreSQL: one schema per module)]
+    API -->|same transaction| Q[pg-boss queue]
+    Q --> W[Worker: same codebase]
+    W --> RUN[Rootless Docker runner: build, test, Slither]
+    W --> SIGN[Signer: submit handler only]
+    SIGN --> RPC[Hardhat node / Sepolia RPC]
+    W --> WATCH[Watcher loop]
+    WATCH --> RPC
     W --> DB
-    API --> N[Notifications / read-only AI]
 ```
 
-## Architectural principles
+## Principles
 
-- Modular service boundaries with asynchronous long-running jobs.
-- GitHub is the source of truth for source code.
-- Execute repository code in isolated, temporary environments.
-- Build and deploy the exact validated artifact; do not silently recompile on deployment.
-- Security scanner outputs and policy decisions are separate concerns.
-- Approval and deployment execution are separate processes.
-- Webhook delivery, jobs and deployments must handle retries and idempotency.
-- Keep private keys and tokens outside untrusted runner environments.
-- AI provides advisory, access-controlled assistance, not a release-critical authorization.
+- **Modular monolith.** Five modules with separate folders and DB schemas. They talk only through typed `public/` facades defined in `packages/contracts` (lint-enforced).
+- **Fixed contracts.** Changes to contracts, shared tables, shared enums, queue payloads, audit actions or error codes need the owners' approval (ADR-011).
+- **Transactional outbox.** A business change, its audit event and its jobs commit in one transaction. No network call inside a transaction.
+- **Untrusted code is sandboxed.** Repository code runs only in containers built by one M1 function, with no user-controlled fields, limits and no secrets.
+- **Signer isolation.** Keys are used only by M2's submit handler in the worker, never in an API controller.
+- **Every route is guarded** with a permission action or is explicitly public; every job handler re-checks permission.
+- **Money and chain numbers** are `bigint` in code and decimal strings in JSON.
+- **Idempotency.** Webhooks, jobs, and create requests (Idempotency-Key) tolerate retries.
+- **Deploy what was validated.** The approved artifact is deployed, not recompiled.
 
-## Major module interfaces
+## Module interaction (summary)
 
-M1 supplies build/test artifacts and pipeline evidence to M4; M4 evaluates policies and releases eligible artifacts to M2. M2 deploys contracts and exposes registry records to M3. M3 sends alert events to M5, which owns shared authentication, access controls and notifications.
+M1 produces runs, artifacts and stage results. M4 evaluates policy and owns the run approval. M2 deploys approved artifacts and owns the Registry. M3 watches registered contracts and raises alerts. M5 owns accounts, organizations, projects, permissions and notifications. See [[Modules and Responsibilities]].
 
-## Technology status
+## Hosting
 
-Tooling and deployment choices should be documented in [[Decisions and Open Questions]] with dates and rationale. The project overview deliberately avoids asserting that specific backend frameworks or hosts are already deployed.
+Local development: Docker Compose. Hosted: an Oracle Cloud VPS behind a reverse proxy with TLS (ADR-012); Neon is used for dev/demo databases (ADR-006). Some hosting details (VPS shape, domain, email provider) are still open.

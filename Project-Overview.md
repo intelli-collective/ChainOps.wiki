@@ -2,32 +2,29 @@
 
 ## What is ChainOps?
 
-ChainOps is a proposed developer-oriented platform for the smart-contract lifecycle: from a GitHub commit through compilation, testing, security checks, release approval, blockchain deployment, registration and monitoring.
+An open-source DevSecOps platform for Solidity smart contracts. It covers the lifecycle from a GitHub commit through build, test, security scan, release approval, deployment, registration and monitoring.
 
-**Intended goal:** make deployed contracts traceable to their source commit, validated artifact, security findings, approvals and deployment transactions.
+**Goal:** make every deployed contract traceable to its source commit, validated artifact, security findings, approval and deployment transaction.
 
 ## End-to-end journey
 
-1. A developer signs in and creates or joins a workspace and project.
-2. The project connects a GitHub repository and configures a pipeline.
-3. A verified webhook or manual trigger creates a run for an exact commit SHA.
-4. An isolated worker checks out code and runs compilation and tests.
-5. Static security findings and policies determine eligibility for release.
-6. An authorized reviewer approves a deployment request when required.
-7. The system deploys the approved, validated artifact to a configured EVM network.
-8. It records the resulting transaction and contract address.
-9. Monitoring indexes contract activity and raises alerts where rules match.
-10. Authorized users view results, history and notifications.
+1. A user signs up, creates or joins an organization and creates a project (a wizard in the web app).
+2. The project connects a GitHub repository through the install's GitHub App and configures a pipeline. The release branch is `main`.
+3. A verified webhook or a manual trigger creates a run for an exact commit SHA.
+4. An isolated, rootless-Docker runner checks out the code and runs Build, Test and Slither, then the Policy stage.
+5. **One approval** on the run (by a person or by the system under a project rule) releases it toward deployment.
+6. The deployment goes to **local Hardhat** or **Sepolia**. Only the worker's submit handler signs transactions.
+7. The result is confirmed and recorded in the **Contract Registry** with the transaction and address.
+8. A watcher indexes contract activity and raises alerts when rules match; notifications go to the right members.
+9. Every step writes an audit event.
 
-These are *intended system requirements*, not implementation claims.
+## Audiences
 
-## Intended audiences
-
-- **Developers:** manage repositories, builds, reports and deployment requests.
-- **Reviewers / approvers:** inspect release evidence and approve or reject.
-- **Workspace administrators:** manage projects, membership, roles and configuration.
-- **Operations users:** observe deployed contracts and investigate alerts, subject to RBAC.
+- **Developers:** repositories, runs, reports, deployment requests.
+- **Approvers / project managers:** review evidence, approve or reject, set governance rules.
+- **Organization admins:** projects, members, roles, invitations.
+- **Operations users:** contracts, alerts, history, subject to permissions.
 
 ## Boundaries
 
-ChainOps does not replace GitHub, build its own blockchain or act as a crypto exchange/wallet. It coordinates established development and EVM tools around smart contracts.
+ChainOps does not replace GitHub, run its own blockchain or act as a wallet or exchange. It coordinates established tools (Hardhat, Slither, EVM RPC) around smart contracts.
